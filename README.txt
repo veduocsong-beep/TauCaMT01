@@ -1,0 +1,1 @@
+Hướng dẫn: Mở index.html trong trình duyệt. Chủ đề: Vũ trụ. Nếu muốn thay câu hỏi, chỉnh mảng ALL_QUESTIONS trong file HTML.

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Tàu Vũ Trụ Mĩ Thuật — Quiz Lớp 5</title>
+<style>
+:root{
+  --bg:#0b1020; --card:#0f1724; --accent:#6ee7f3; --accent-2:#fbbf24; --text:#e6f7ff;
+  --muted:#9aa4b2; --correct:#22c55e; --wrong:#ef4444;
+}
+*{box-sizing:border-box;font-family: "Baloo 2", "Comic Sans MS", Arial, sans-serif;}
+html,body{height:100%;margin:0;background: radial-gradient(ellipse at bottom, #071428 0%, #000814 70%), linear-gradient(180deg,#020617 0%, #061026 100%);color:var(--text);}
+.app{max-width:420px;margin:0 auto;min-height:812px;padding:18px 12px 40px;display:flex;flex-direction:column;align-items:center;}
+
+/* Header */
+.header{width:100%;text-align:center;margin-bottom:8px;}
+.logo{background:linear-gradient(90deg,var(--accent),#7af0e6);color:#012; padding:12px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,0.6);font-size:20px;font-weight:800}
+.subtitle{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* Card */
+.card{width:100%;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:14px;box-shadow:0 6px 20px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+
+/* Start screen */
+.input-row{display:flex;gap:8px;margin-top:12px}
+.input{flex:1;padding:10px;border-radius:10px;border:2px dashed rgba(110,231,243,0.12);background:transparent;color:var(--text)}
+.btn-row{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;padding:12px;border-radius:10px;border:none;font-weight:800;cursor:pointer}
+.btn-primary{background:linear-gradient(90deg,#06b6d4,#7af0e6);color:#031322;box-shadow:0 6px 12px rgba(10,30,40,0.4)}
+.btn-secondary{background:transparent;border:2px solid rgba(110,231,243,0.14);color:var(--accent)}
+
+/* Question view */
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.info{font-size:13px;color:var(--muted)}
+.timer{background:rgba(255,255,255,0.02);border-radius:10px;padding:6px 10px;box-shadow:inset 0 -6px 18px rgba(0,0,0,0.6)}
+
+.question-box{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:12px;border:1px solid rgba(110,231,243,0.06);min-height:120px;display:flex;align-items:center;justify-content:center;font-size:18px;text-align:center;font-weight:800}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.option{padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);cursor:pointer;display:flex;align-items:center;gap:10px;justify-content:flex-start;font-weight:800;color:var(--text)}
+.option:hover{transform:translateY(-4px);box-shadow:0 8px 18px rgba(2,6,23,0.6)}
+.option.disabled{opacity:0.6;pointer-events:none}
+.badge{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,0.02);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:900;border:1px solid rgba(110,231,243,0.06)}
+
+/* Result */
+.result-title{font-size:20px;font-weight:800;text-align:center;margin-bottom:6px}
+.result-sub{color:var(--muted);text-align:center;margin-bottom:12px}
+.result-card{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.03)}
+
+/* Leaderboard */
+.leader{display:flex;justify-content:space-between;padding:8px 6px;border-bottom:1px dashed rgba(255,255,255,0.03)}
+.leader .name{font-weight:700}
+
+/* small */
+.small{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+
+/* stars background */
+.stars {position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;overflow:hidden;opacity:0.18;background-image:radial-gradient(circle at 10% 20%, #fff 0.5px, transparent 0.6px), radial-gradient(circle at 80% 30%, #fff 0.6px, transparent 0.7px), radial-gradient(circle at 50% 80%, #fff 0.4px, transparent 0.5px);background-size: 100% 100%;}
+
+/* responsive */
+@media (max-width:420px){
+  .app{padding:12px;}
+}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="app" role="application" aria-label="Tàu Vũ Trụ Mĩ Thuật Quiz">
+  <div class="header">
+    <div class="logo">TÀU VŨ TRỤ MĨ THUẬT — Ôn tập Lớp 5</div>
+    <div class="subtitle">Chủ đề: Vũ trụ — Dành cho học sinh</div>
+  </div>
+
+  <div id="startScreen" class="card" aria-hidden="false">
+    <div style="font-weight:800;font-size:16px">Chào bạn! Nhập Tên và Lớp để bắt đầu</div>
+    <div class="input-row">
+      <input id="nameInput" class="input" placeholder="Tên học sinh" aria-label="Tên học sinh">
+      <input id="classInput" class="input" placeholder="Lớp (ví dụ 5A)" aria-label="Lớp">
+    </div>
+    <div class="btn-row">
+      <button id="startBtn" class="btn btn-primary">BẮT ĐẦU</button>
+      <button id="boardBtn" class="btn btn-secondary">BẢNG DANH DỰ</button>
+    </div>
+    <div class="small">Giao diện chủ đề vũ trụ — chữ rõ, màu sáng cho học sinh.</div>
+  </div>
+
+  <div id="quizScreen" class="card" style="display:none" aria-hidden="true">
+    <div class="top-bar">
+      <div class="info"><strong id="displayName"></strong> — <span id="displayClass"></span></div>
+      <div class="timer"><span id="qCount">0/10</span> • <span id="timer">00:00</span></div>
+    </div>
+
+    <div id="questionBox" class="question-box">Câu hỏi sẽ hiện tại đây</div>
+    <div id="options" class="options" role="list"></div>
+  </div>
+
+  <div id="resultScreen" class="card" style="display:none" aria-hidden="true">
+    <div class="result-title">Kết quả</div>
+    <div class="result-sub" id="resultName"></div>
+    <div class="result-card">
+      <div id="resultStats" style="font-weight:800;font-size:16px;margin-bottom:8px"></div>
+      <div id="resultComment" style="font-size:15px;margin-bottom:12px"></div>
+      <div style="display:flex;gap:8px">
+        <button id="replayBtn" class="btn btn-primary" style="flex:1">CHƠI LẠI</button>
+        <button id="resultBoardBtn" class="btn btn-secondary" style="flex:1">BẢNG DANH DỰ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="boardScreen" class="card" style="display:none" aria-hidden="true">
+    <div style="font-weight:800;font-size:16px">BẢNG DANH DỰ - TOP 10</div>
+    <div id="leaderboardList" style="margin-top:8px"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="backFromBoard" class="btn btn-primary" style="flex:1">QUAY LẠI</button>
+      <button id="clearBoard" class="btn btn-secondary" style="flex:1">XÓA BẢNG</button>
+    </div>
+  </div>
+
+  <div class="small">Gợi ý: chủ đề vũ trụ giúp trò chơi thêm hấp dẫn cho học sinh.</div>
+</div>
+
+<script>
+// QUESTIONS (same 18 as before)
+const ALL_QUESTIONS = [
+{q:"Tranh phong cảnh thường thể hiện điều gì?", a:["Cảnh vật thiên nhiên, con người, cuộc sống","Chỉ vẽ con người","Chỉ vẽ đồ vật","Vẽ hoa văn trang trí"], correct:0},
+{q:"Khi vẽ tranh đề tài học tập, em nên chọn nội dung nào?", a:["Cảnh bạn đang chơi đùa","Cảnh trong lớp, học nhóm, đọc sách","Cảnh buổi cắm trại","Cảnh chợ quê"], correct:1},
+{q:"Trong bố cục tranh, yếu tố nào giúp tranh hài hòa?", a:["Màu sắc và đường nét","Tỉ lệ hình và màu","Ánh sáng","Âm thanh"], correct:1},
+{q:"Khi pha màu, nếu pha đỏ + vàng, ta được màu gì?", a:["Cam","Tím","Lục","Hồng"], correct:0},
+{q:"Chất liệu màu sáp, bút chì, màu nước gọi là gì?", a:["Dụng cụ học tập","Chất liệu vẽ","Tranh minh họa","Màu cơ bản"], correct:1},
+{q:"Trong Mĩ thuật, “bố cục” nghĩa là gì?", a:["Cách sắp xếp các hình ảnh trong tranh","Cách pha màu","Cách vẽ hình người","Cách tô viền"], correct:0},
+{q:"Khi vẽ ngôi nhà, ta cần thể hiện những phần nào?", a:["Chỉ mái nhà","Mái, tường, cửa, cảnh xung quanh","Cửa chính","Mái ngói"], correct:1},
+{q:"Khi vẽ đề tài lễ hội, màu sắc nên như thế nào?", a:["Tươi sáng, rực rỡ","Tối và trầm","Đen trắng","Không tô màu"], correct:0},
+{q:"Vẽ theo nhạc giúp học sinh:", a:["Tập trung vào âm nhạc","Cảm nhận nhịp điệu bằng nét và màu","Chép nhạc vào giấy","Ghi nhớ bài hát"], correct:1},
+{q:"Trong bài 'Vẻ đẹp mặt trước ngôi nhà', điều quan trọng là gì?", a:["Vẽ người trong nhà","Trang trí mặt tiền ngôi nhà đẹp, cân đối","Vẽ hoa quanh nhà","Tô màu ngẫu nhiên"], correct:1},
+{q:"Tranh chấm màu giúp rèn luyện điều gì?", a:["Sự kiên nhẫn và phối hợp màu","Tô nhanh","Dán giấy","Gạch chéo hình"], correct:0},
+{q:"Hình vuông, tròn, tam giác là gì trong Mĩ thuật?", a:["Hình cơ bản","Hoa văn","Trang trí","Bảng màu"], correct:0},
+{q:"Khi quan sát mẫu vẽ, điều quan trọng nhất là gì?", a:["Ghi nhớ màu sắc","Nhận biết hình dáng, tỉ lệ, vị trí","Nhìn nhanh rồi vẽ","Chép hình y nguyên"], correct:1},
+{q:"Trong tranh trang trí, hoa văn có tác dụng gì?", a:["Làm đẹp, tạo điểm nhấn cho sản phẩm","Làm rối mắt","Giúp nhận biết âm thanh","Làm cho tranh tối hơn"], correct:0},
+{q:"Khi vẽ tranh theo nhóm, em cần:", a:["Chỉ làm phần mình thích","Biết hợp tác, thống nhất nội dung và màu sắc","Làm nhanh hơn bạn","Vẽ riêng từng tờ giấy"], correct:1},
+{q:"Tranh cổ động thường dùng để làm gì?", a:["Tuyên truyền, cổ vũ tinh thần tích cực","Trang trí tường","Dạy học","Vẽ thử"], correct:0},
+{q:"Khi học vẽ hình người, điều nào sau đây đúng?", a:["Tỉ lệ đầu, thân, chân phải hợp lý","Tô màu trước, vẽ sau","Chỉ vẽ phần đầu","Không cần quan sát"], correct:0},
+{q:"Mĩ thuật giúp em phát triển điều gì?", a:["Cảm xúc, óc sáng tạo và thẩm mỹ","Kỹ năng tính toán","Kỹ năng thể thao","Ghi nhớ bài hát"], correct:0}
+];
+
+// state variables
+let studentName=''; let studentClass=''; let selectedQuestions=[]; let currentIndex=0;
+let score=0; let startTime=0; let timerInterval=null; let chosenAnswers=[];
+
+// DOM refs
+const startScreen=document.getElementById('startScreen');
+const quizScreen=document.getElementById('quizScreen');
+const resultScreen=document.getElementById('resultScreen');
+const boardScreen=document.getElementById('boardScreen');
+
+const nameInput=document.getElementById('nameInput');
+const classInput=document.getElementById('classInput');
+const startBtn=document.getElementById('startBtn');
+const boardBtn=document.getElementById('boardBtn');
+const qCount=document.getElementById('qCount');
+const timerEl=document.getElementById('timer');
+const questionBox=document.getElementById('questionBox');
+const optionsEl=document.getElementById('options');
+const displayName=document.getElementById('displayName');
+const displayClass=document.getElementById('displayClass');
+const resultName=document.getElementById('resultName');
+const resultStats=document.getElementById('resultStats');
+const resultComment=document.getElementById('resultComment');
+const replayBtn=document.getElementById('replayBtn');
+const resultBoardBtn=document.getElementById('resultBoardBtn');
+const boardList=document.getElementById('leaderboardList');
+const backFromBoard=document.getElementById('backFromBoard');
+const clearBoard=document.getElementById('clearBoard');
+
+function shuffleArray(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a; }
+
+function pick10Questions(){
+  let pool = [...ALL_QUESTIONS];
+  shuffleArray(pool);
+  let picks = pool.slice(0,10);
+  picks = picks.map(q => {
+    const opts = q.a.map((t,i)=>({txt:t,origIndex:i}));
+    shuffleArray(opts);
+    const newCorrectIndex = opts.findIndex(o=>o.origIndex===q.correct);
+    return {q:q.q, opts:opts.map(o=>o.txt), correct:newCorrectIndex};
+  });
+  let attempts=0;
+  while(has4ConsecutiveSamePosition(picks) && attempts<200){
+    for(let i=0;i<picks.length-3;i++){
+      if(picks[i].correct===picks[i+1].correct && picks[i].correct===picks[i+2].correct && picks[i].correct===picks[i+3].correct){
+        let idxToShuffle = i+1;
+        const origQ = ALL_QUESTIONS.find(x=>x.q===picks[idxToShuffle].q);
+        const opts = origQ.a.map((t,i)=>({txt:t,origIndex:i}));
+        shuffleArray(opts);
+        picks[idxToShuffle].opts = opts.map(o=>o.txt);
+        picks[idxToShuffle].correct = opts.findIndex(o=>o.origIndex===origQ.correct);
+      }
+    }
+    attempts++;
+  }
+  return picks;
+}
+
+function has4ConsecutiveSamePosition(picks){
+  for(let i=0;i<picks.length-3;i++){
+    const a = picks[i].correct;
+    if(picks[i+1].correct===a && picks[i+2].correct===a && picks[i+3].correct===a) return true;
+  }
+  return false;
+}
+
+function formatTime(ms){ const s = Math.floor(ms/1000); const mm = String(Math.floor(s/60)).padStart(2,'0'); const ss = String(s%60).padStart(2,'0'); return `${mm}:${ss}`; }
+function startTimer(){ startTime = Date.now(); timerInterval = setInterval(()=>{ const elapsed = Date.now()-startTime; timerEl.textContent = formatTime(elapsed); },250); }
+function stopTimer(){ if(timerInterval) clearInterval(timerInterval); timerInterval=null; }
+function showScreen(screen){ [startScreen,quizScreen,resultScreen,boardScreen].forEach(s=>s.style.display='none'); screen.style.display='block'; }
+
+function getLeaderboard(){ const raw=localStorage.getItem('mi_thuat_leaderboard'); if(!raw) return []; try{ return JSON.parse(raw);}catch(e){return [];} }
+function saveLeaderboard(list){ localStorage.setItem('mi_thuat_leaderboard', JSON.stringify(list.slice(0,10))); }
+function renderLeaderboard(){ const list = getLeaderboard(); if(list.length===0){ boardList.innerHTML='<div style="padding:10px;color:var(--muted)">Chưa có dữ liệu.</div>'; return; } boardList.innerHTML=''; list.slice(0,10).forEach((item,idx)=>{ const el=document.createElement('div'); el.className='leader'; el.innerHTML = `<div><span style="font-weight:800">${idx+1}. ${escapeHtml(item.name)}</span><div style="font-size:12px;color:var(--muted)">${escapeHtml(item.cls)}</div></div><div style="text-align:right"><div style="font-weight:800">${item.score}/10</div><div style="font-size:12px;color:var(--muted)">${formatTime(item.timeMs)}</div></div>`; boardList.appendChild(el); }); }
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+startBtn.addEventListener('click', ()=>{ studentName = nameInput.value.trim()||'Học sinh'; studentClass = classInput.value.trim()||'Lớp 5'; displayName.textContent = studentName; displayClass.textContent = studentClass; resetGame(); startGame(); });
+boardBtn.addEventListener('click', ()=>{ renderLeaderboard(); showScreen(boardScreen); });
+backFromBoard.addEventListener('click', ()=>{ showScreen(startScreen); });
+clearBoard.addEventListener('click', ()=>{ if(confirm('Xóa toàn bộ bảng danh dự?')){ localStorage.removeItem('mi_thuat_leaderboard'); renderLeaderboard(); } });
+replayBtn.addEventListener('click', ()=>{ resetGame(); startGame(); });
+resultBoardBtn.addEventListener('click', ()=>{ renderLeaderboard(); showScreen(boardScreen); });
+
+function resetGame(){ selectedQuestions = []; currentIndex = 0; score=0; chosenAnswers=[]; qCount.textContent = '0/10'; timerEl.textContent='00:00'; stopTimer(); }
+function startGame(){ selectedQuestions = pick10Questions(); currentIndex = 0; score=0; chosenAnswers = []; qCount.textContent = `${currentIndex+1}/10`; showScreen(quizScreen); startTimer(); renderQuestion(); }
+function renderQuestion(){ const item = selectedQuestions[currentIndex]; qCount.textContent = `${currentIndex+1}/10`; questionBox.textContent = item.q; optionsEl.innerHTML=''; item.opts.forEach((optTxt, idx)=>{ const btn = document.createElement('div'); btn.className='option'; btn.setAttribute('role','button'); btn.innerHTML = `<div class="badge">${String.fromCharCode(65+idx)}</div><div style="flex:1">${escapeHtml(optTxt)}</div>`; btn.addEventListener('click', ()=>onChoose(idx, btn)); optionsEl.appendChild(btn); }); }
+function onChoose(idx, btn){ Array.from(optionsEl.children).forEach(c=>c.classList.add('disabled')); chosenAnswers.push(String.fromCharCode(65+idx)); const item = selectedQuestions[currentIndex]; const correctIdx = item.correct; if(idx===correctIdx){ score++; btn.style.borderColor = 'var(--correct)'; btn.style.background = 'rgba(34,197,94,0.08)'; setTimeout(()=>{ goNext(); },350); } else { btn.style.background = 'black'; btn.style.color='white'; const opts = Array.from(optionsEl.children); if(opts[correctIdx]) opts[correctIdx].style.borderColor='var(--correct)'; setTimeout(()=>{ goNext(); },700); } }
+function goNext(){ currentIndex++; if(currentIndex<10){ renderQuestion(); } else { finishGame(); } }
+function finishGame(){ stopTimer(); const timeMs = Date.now()-startTime; const allSame = chosenAnswers.length>0 && chosenAnswers.every(x=>x===chosenAnswers[0]); resultName.textContent = studentName + ' — ' + studentClass; resultStats.textContent = `Thời gian: ${formatTime(timeMs)} • Số câu đúng: ${score}/10`; if(allSame){ resultComment.textContent = '🤔 Thông minh như em, trường Đuốc Sống có nhiều! Miễn xếp hạng nhé!'; } else { if(score>=9) resultComment.textContent = '🌟 Giỏi, xuất sắc! Em là họa sĩ tương lai!'; else if(score>=7) resultComment.textContent = '👏 Rất khá! Em biết về Mĩ thuật nè!'; else if(score>=5) resultComment.textContent = '😊 Hoàn thành tốt, tiếp tục cố gắng nhé!'; else resultComment.textContent = '💪 Cần cố gắng hơn, nhưng thầy tin em làm được!'; } showScreen(resultScreen); if(!allSame){ const list=getLeaderboard(); list.push({name:studentName, cls:studentClass, score:score, timeMs:timeMs, ts:Date.now()}); list.sort((a,b)=> (b.score-a.score) || (a.timeMs-b.timeMs)); saveLeaderboard(list); } }
+</script>
+</body>
+</html>
